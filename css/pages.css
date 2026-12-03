@@ -670,3 +670,32 @@ header.hdr .mega-in{display:grid;height:auto;align-items:start;grid-template-col
 .fit-go{font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 @media (max-width:1000px){.steps-in{grid-template-columns:1fr}}
 @media (max-width:560px){.steps-list{grid-template-columns:1fr}.fit-row{flex-direction:column}.fit-row .btn{width:100%}}
+
+/* Responsive polish */
+.pfit{padding-right:118px}
+/* Phones held sideways: keep the hero within one screen */
+@media (max-height:500px) and (orientation:landscape){
+  .stage{min-height:0;height:calc(100vh - 24px)}
+  .hero h1{font-size:clamp(28px,5vw,40px)}
+  .gtiles{grid-auto-rows:220px}
+}
+/* Large monitors: use more of the screen */
+@media (min-width:1800px){
+  .wrap{width:min(1560px,100%)}
+  .shop .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rail{grid-auto-columns:calc((100% - 4*18px)/5)}
+  body{font-size:17px}
+}
+/* Hero card on phones: thumbnails on their own row, full-width "Shop now" below (never squeezed) */
+.stage-card .btn{flex:none;min-width:max-content}
+@media (max-width:560px){
+  .stage-card{gap:12px}
+  .stage-card .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1 1 100%}
+  .stage-card .thumbs button{width:auto;height:46px}
+  .stage-card .btn{flex:1 1 100%;width:100%;height:48px;font-size:15px}
+  .stage{min-height:600px}.scene3d{padding-bottom:250px}.ground{bottom:246px}
+}
+.stage-top .tag{white-space:nowrap;flex:none}
+.stage-top{gap:12px}.stage-top .bars{min-width:0}
+/* Phones: the WhatsApp button appears once the visitor starts scrolling, so it never covers the hero headline */
+@media (max-width:699px){.waf{opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .3s,transform .3s}.scrolled .waf{opacity:1;transform:none;pointer-events:auto}}

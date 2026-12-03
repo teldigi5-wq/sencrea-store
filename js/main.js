@@ -239,6 +239,7 @@ addEventListener("scroll", () => {
   if (y < lastY - 4 || y < 300) h.classList.remove("tuck");
   lastY = y;
   $("#toTop").classList.toggle("show", y > 900);
+  document.body.classList.toggle("scrolled", y > 320);
 }, { passive: true });
 $("#toTop").onclick = () => scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
 

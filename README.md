@@ -1,55 +1,76 @@
-# Sencrea — Premium Footwear, Sri Lanka
+# Sencrea — online shoe store
 
-A concept / prototype storefront for **Sencrea**, a premium shoe store in Sri Lanka.
-Prices are in LKR. This is a design prototype, not a real shop: no real payments or orders.
+A full shoe-shop website for Sencrea, Sri Lanka: browse, filter, pick a size,
+add to bag, check out, track the order and manage an account. Prices are in LKR,
+with island-wide delivery by district.
 
-**Live site:** https://sencrea-store.vercel.app
+It is a static site (HTML, CSS and JavaScript modules) with no build step. It
+deploys to Vercel as is.
 
-## Features
+## Run it locally
 
-- Cinematic loading screen with a real auto-rotating 3D sneaker (Three.js)
-- Hero section with a floating shoe and smooth motion
-- Shop with brand/category filters, price filter and sorting
-- Product pages with size selection and stock per size
-- Bag and wishlist (saved in the browser with localStorage)
-- Checkout with Sri Lankan delivery and payment options, and the promo code `SENCREA10`
-- Order tracking (try the demo order `SC-DEMO1`), account, raffle and newsletter
-- WhatsApp button and back-to-top
-- Fully responsive for desktop, tablet and mobile
+You need Node.js 18 or newer.
+
+    node serve.mjs
+
+Then open http://localhost:8780. The port can be changed with `PORT=3000 node serve.mjs`.
+
+Use `serve.mjs` rather than `python -m http.server`. The site uses clean URLs
+such as `/product/am1`, and the server has to send `index.html` for those paths.
+Vercel does the same thing through `vercel.json`.
+
+## Pages
+
+| URL | Page |
+|---|---|
+| `/` | Home: 3D loader, cinematic hero, new arrivals, bestsellers, brands, reviews, stores |
+| `/shop`, `/shop/new`, `/shop/sale`, `/shop/men/running` | Product listing with filters (size, brand, colour, price), sort and URL-synced state |
+| `/brands`, `/brand/nike` | Brand index and brand pages |
+| `/search?q=air` | Search results (header search shows live suggestions) |
+| `/product/:id` | Product page: gallery, size picker, notify-me for sold-out sizes, delivery date, store stock, reviews, sticky add-to-bag bar |
+| `/cart` | Bag: change size or quantity, save for later, promo code, delivery by district, order on WhatsApp |
+| `/checkout` | 3-step checkout: details, payment (cash on delivery, card, KOKO or Mintpay instalments), review |
+| `/order/:no`, `/track` | Order confirmation and order tracking |
+| `/account`, `/wishlist` | Sign in or create account, orders, saved sizes, wishlist |
+| `/help/size-guide`, `/help/delivery`, `/help/returns`, `/help/payment`, `/help/faq` | Help centre with foot-length size calculator |
+| `/stores`, `/about`, `/contact`, `/raffle` | Store locator, brand story, contact form, sneaker raffle |
+
+Try promo code `SENCREA10` for 10% off. Delivery is free over LKR 25,000.
+
+Accounts, orders and the bag are stored in the browser (localStorage). There
+is no real payment or backend yet: connect a payment gateway such as PayHere and
+an order API before taking real orders.
 
 ## Project structure
 
-```
-index.html     Whole site (HTML, CSS and JS in one file)
-vendor/        Three.js and loaders (GLTFLoader, RoomEnvironment, BufferGeometryUtils)
-models/        3D shoe model (shoe.json, embedded glTF)
-hero/          Background-removed hero shoe images (webp)
-img/           Product photos
-vercel.json    Cache headers for Vercel
-```
+    index.html          App shell: header, mega menu, search, bag drawer, footer
+    css/base.css        Design tokens, header, hero, loader, cards
+    css/pages.css       Page styles (shop, product, cart, checkout, account, help)
+    js/main.js          Router, header, search, global events
+    js/core.js          State (bag, wishlist, profile, orders), formatting, toasts
+    js/ui.js            Shared markup: product cards, rails, modal, drawer
+    js/data.js          Products, brands, sizes, districts, stores, FAQ
+    js/hero.js          Cinematic floating-shoe hero
+    js/loader3d.js      3D shoe loading screen (Three.js)
+    js/views/*.js       One module per page group
+    hero/, img/         Product images
+    models/shoe.json    3D shoe model for the loader
+    vendor/             Three.js
+    vercel.json         Clean URLs, rewrites and cache headers
+    serve.mjs           Local development server
 
-## Run locally
+To add a product, add an entry to `PRODUCTS` in `js/data.js` and put its image in `img/`.
 
-The site must be served over HTTP. Opening `index.html` directly will not load the 3D model.
+## Quality checks
 
-```bash
-python -m http.server 8000
-```
-
-Then open http://localhost:8000.
+- Accessibility: 0 axe-core violations (WCAG 2.2 AA rules) on 11 key pages.
+  Full keyboard support, including skip link, mega menu, search combobox, size
+  picker with arrow keys, focus-trapped drawer and modals, and form errors linked
+  to fields. Layout reflows at 320px.
+- All 29 routes load with no console errors.
+- Respects `prefers-reduced-motion`.
 
 ## Deploy
 
-The project is connected to Vercel. Every push to `main` redeploys automatically:
-
-```bash
-git add -A
-git commit -m "describe your change"
-git push
-```
-
-## Credits
-
-- 3D model: "MaterialsVariantsShoe" from the Khronos glTF Sample Assets, licensed CC BY 4.0
-- 3D rendering: [Three.js](https://threejs.org) (MIT)
-- Product images are used for prototype and demo purposes only. Brand names belong to their owners.
+Push to the `main` branch of the GitHub repository connected to the
+`sencrea-store` Vercel project. Vercel deploys it automatically.

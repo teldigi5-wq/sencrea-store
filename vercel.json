@@ -1,7 +1,10 @@
 {
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/((?!css/|js/|img/|hero/|models/|vendor/|favicon\\.svg|site\\.webmanifest|robots\\.txt).*)", "destination": "/index.html" }
+  ],
   "headers": [
-    { "source": "/(img|hero)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/vendor/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    { "source": "/(img|hero|models|vendor)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(css|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
   ]
 }

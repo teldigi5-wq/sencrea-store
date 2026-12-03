@@ -1,6 +1,6 @@
 # Sencrea — online shoe store
 
-A full shoe-shop website for Sencrea, Sri Lanka: browse, filter, pick a size,
+A full shoe-shop website for Sencrea Footwear Store, Sri Lanka (“Every step begins here”): browse, filter, pick a size,
 add to bag, check out, track the order and manage an account. Prices are in LKR,
 with island-wide delivery by district.
 
@@ -23,8 +23,8 @@ Vercel does the same thing through `vercel.json`.
 
 | URL | Page |
 |---|---|
-| `/` | Home: 3D loader, cinematic hero, new arrivals, bestsellers, brands, reviews, stores |
-| `/shop`, `/shop/new`, `/shop/sale`, `/shop/men/running` | Product listing with filters (size, brand, colour, price), sort and URL-synced state |
+| `/` | Home: branded preloader, cinematic hero, infinite brand-logo ribbon, Women / Men / New in departments, new arrivals, shop by category, trending tabs, “Every step begins here” band with fit finder, reviews, stores |
+| `/shop`, `/shop/new`, `/shop/men`, `/shop/women`, `/shop/sale`, `/shop/boots`, `/shop/women/heels` | Product listing with filters (size, brand, colour, price), sort and URL-synced state. Men and Women pages show category tiles and list gender-specific styles first; New in shows only new arrivals, with Men / Women tabs |
 | `/brands`, `/brand/nike` | Brand index and brand pages |
 | `/search?q=air` | Search results (header search shows live suggestions) |
 | `/product/:id` | Product page: gallery, size picker, notify-me for sold-out sizes, delivery date, store stock, reviews, sticky add-to-bag bar |
@@ -51,13 +51,26 @@ an order API before taking real orders.
     js/ui.js            Shared markup: product cards, rails, modal, drawer
     js/data.js          Products, brands, sizes, districts, stores, FAQ
     js/hero.js          Cinematic floating-shoe hero
-    js/loader3d.js      3D shoe loading screen (Three.js)
+    js/brandmarks.js    Brand logos for the infinite ribbon
     js/views/*.js       One module per page group
-    hero/, img/         Product images
-    models/shoe.json    3D shoe model for the loader
-    vendor/             Three.js
+    hero/, img/         Product images (80 products)
+    brand/              Sencrea logo and app icons
     vercel.json         Clean URLs, rewrites and cache headers
     serve.mjs           Local development server
+
+## Colour palette
+
+Built from the logo with a 60-30-10 split:
+
+| Role | Colour | Use |
+|---|---|---|
+| Neutrals (60%) | `#FFFFFF`, porcelain `#F4F5F7`, `#E9EBEF` | Page and card backgrounds |
+| Ink (30%) | `#0B0B0D` | Text, buttons, announcement bar, footer band |
+| Accent (10%) | Logo blue `#0047E6` | “New” badges, links, focus rings, fit finder |
+| Premium | Champagne `#F3EBDD` / `#6A4F22` | Limited, Handmade, Raffle badges |
+| Signal | Sale `#C8361D`, success `#12784A` | Prices, stock and confirmation |
+
+All text colours meet WCAG AA contrast.
 
 To add a product, add an entry to `PRODUCTS` in `js/data.js` and put its image in `img/`.
 
@@ -68,7 +81,8 @@ To add a product, add an entry to `PRODUCTS` in `js/data.js` and put its image i
   picker with arrow keys, focus-trapped drawer and modals, and form errors linked
   to fields. Layout reflows at 320px.
 - All 29 routes load with no console errors.
-- Respects `prefers-reduced-motion`.
+- Respects `prefers-reduced-motion` (the logo ribbon stops and the loader skips its animation).
+- The preloader is about 25 KB (logo plus CSS), down from about 11 MB for the old 3D loader.
 
 ## Deploy
 

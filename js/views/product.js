@@ -35,7 +35,7 @@ export function productView({ parts }) {
      <div class="gtrack" id="gtrack" tabindex="0" aria-label="Product images. Use arrow keys to change image.">
       ${p.imgs.map((f, i) => `<div class="gslide" data-slide="${i}"><div class="gmain">${imgTag(f, `${p.b} ${p.n}, ${p.c}, image ${i + 1} of ${p.imgs.length}`, i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></div>`).join("")}
      </div>
-     ${p.tag ? `<span class="badge ${p.cls || ""}">${esc(p.tag)}</span>` : ""}
+     ${p.tag ? `<span class="badge ${p.cls || (["Limited", "Handmade", "Raffle", "Wedding edit"].includes(p.tag) ? "lux" : "")}">${esc(p.tag)}</span>` : ""}
      ${p.imgs.length > 1 ? `<div class="gthumbs" role="group" aria-label="Choose image">${p.imgs.map((f, i) => `<button data-gi="${i}" class="${i ? "" : "on"}" aria-label="Show image ${i + 1}" aria-current="${!i}">${imgTag(f, "")}</button>`).join("")}</div>
       <div class="gdots" aria-hidden="true">${p.imgs.map((f, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
      <p class="ghint">Hover to zoom</p>

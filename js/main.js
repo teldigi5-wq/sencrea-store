@@ -117,10 +117,13 @@ function revealInit(root) {
 }
 
 /* ================= HEADER: MEGA MENU ================= */
+const genBrands = g => BRANDS.filter(b => PRODUCTS.some(p => p.b === b && (p.g === g || p.g === "unisex"))).map(b => [b, "/brand/" + slug(b)]);
+const genCats = g => Object.entries(CATS).filter(([k]) => PRODUCTS.some(p => p.cat === k && (p.g === g || p.g === "unisex"))).map(([k, v]) => [v, `/shop/${g}/${k}`]);
 const mega = {
-  men: { title: "Men", cols: [["Shoes", [["All men's shoes", "/shop/men"], ["Sneakers", "/shop/men/sneakers"], ["Running & training", "/shop/men/running"], ["Formal & leather", "/shop/men/formal"], ["Sale", "/shop/sale?g=men"]]], ["Brands", BRANDS.filter(b => PRODUCTS.some(p => p.b === b && p.g !== "women")).map(b => [b, "/brand/" + slug(b)])]], feat: "aj1low" },
-  women: { title: "Women", cols: [["Shoes", [["All women's shoes", "/shop/women"], ["Sneakers", "/shop/women/sneakers"], ["Running & training", "/shop/women/running"], ["Heels", "/shop/women/heels"], ["Sale", "/shop/sale?g=women"]]], ["Brands", BRANDS.filter(b => PRODUCTS.some(p => p.b === b && p.g !== "men")).map(b => [b, "/brand/" + slug(b)])]], feat: "af1shadow" },
-  brands: { title: "Brands", cols: [["Global brands", BRANDS.filter(b => !b.startsWith("Sencrea")).map(b => [b, "/brand/" + slug(b)])], ["Our labels", BRANDS.filter(b => b.startsWith("Sencrea")).map(b => [b, "/brand/" + slug(b)]).concat([["All brands", "/brands"]])]], feat: "vomero" },
+  new: { cols: [["New in", [["All new arrivals", "/shop/new"], ["New for women", "/shop/new?g=women"], ["New for men", "/shop/new?g=men"], ["Coming soon: raffles", "/launches/air-jordan-12"]]], ["Trending", [["Bestsellers", "/shop?sort=popular"], ["Top rated", "/shop?sort=rated"], ["Air Force 1", "/search?q=air%20force"], ["Air Jordan 1", "/search?q=jordan%201"], ["Wedding edit", "/shop/women/heels"]]]], feat: "ultraboost" },
+  men: { cols: [["Shoes", [["All men's shoes", "/shop/men"], ...genCats("men"), ["New in", "/shop/new?g=men"], ["Sale", "/shop/sale?g=men"]]], ["Brands", genBrands("men")]], feat: "aj1royal" },
+  women: { cols: [["Shoes", [["All women's shoes", "/shop/women"], ...genCats("women"), ["New in", "/shop/new?g=women"], ["Sale", "/shop/sale?g=women"]]], ["Brands", genBrands("women")]], feat: "rsx" },
+  brands: { cols: [["Global brands", BRANDS.filter(b => !b.startsWith("Sencrea")).map(b => [b, "/brand/" + slug(b)])], ["Our labels", BRANDS.filter(b => b.startsWith("Sencrea")).map(b => [b, "/brand/" + slug(b)]).concat([["All brands", "/brands"]])]], feat: "vomero" },
 };
 function megaHTML(k) {
   const m = mega[k], f = byId[m.feat];
@@ -318,16 +321,33 @@ render();
 renderMiniBag(); renderWishCount(); emitProfile();
 function emitProfile() { const p = state.profile; $("#acctBtn").classList.toggle("signed", !!p.signed); }
 
-// 3D intro: only on the first visit to the homepage in a session (and never for deep links)
+// Branded intro: first visit to the homepage in a session only. It waits for the hero
+// images (max 2.4 s) so the page appears complete, then lifts away.
 const L = $("#loader");
 const showIntro = location.pathname === "/" && !sessionStorage.getItem("sencrea.intro") && !/[?&]nointro\b/.test(location.search);
-if (showIntro) {
-  sessionStorage.setItem("sencrea.intro", "1");
-  import("./loader3d.js").then(m => m.runLoader(() => { window.__startHero && window.__startHero(); schedulePopup(); }))
-    .catch(() => { L.remove(); document.body.classList.remove("is-loading"); window.__startHero && window.__startHero(); });
-} else {
-  L.remove(); document.body.classList.remove("is-loading");
+function endIntro() {
+  document.body.classList.remove("is-loading");
   window.__startHero && window.__startHero();
   schedulePopup();
+}
+if (showIntro) {
+  sessionStorage.setItem("sencrea.intro", "1");
+  const bar = $("#lBar"), t0 = performance.now(), reduce = reduceMotion();
+  const assets = ["/hero/vomero-lateral.webp", "/hero/airmax1.webp", "/hero/jordan1.webp", "/hero/superrep.webp"];
+  let done = 0, finished = false;
+  const tick = () => { bar.style.transform = `scaleX(${Math.max(.08, done / (assets.length + 1))})`; };
+  const finish = () => {
+    if (finished) return; finished = true; done = assets.length + 1; tick();
+    setTimeout(() => {
+      L.classList.add("done");
+      setTimeout(() => L.remove(), reduce ? 0 : 650);
+      endIntro();
+    }, Math.max(0, (reduce ? 300 : 1700) - (performance.now() - t0)));
+  };
+  tick();
+  Promise.all([...assets.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => { done++; tick(); r(); }; i.src = src; })), document.fonts ? document.fonts.ready : 0]).then(finish);
+  setTimeout(finish, 2800);
+} else {
+  L.remove(); endIntro();
 }
 window.__store = { PRODUCTS, state, addToBag, nav };

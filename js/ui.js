@@ -37,13 +37,14 @@ export function priceHTML(p, cls = "price") {
   return `<div class="${cls}${p.was ? " sale" : ""}"><span>${fmt(p.p)}</span>${p.was ? `<s><span class="sr">Was </span>${fmt(p.was)}</s>` : ""}</div>`;
 }
 
+const LUX = new Set(["Limited", "Handmade", "Raffle", "Wedding edit"]);
 export function cardHTML(p, opts = {}) {
   const out = soldOut(p), wished = state.wish.has(p.id);
   const inStock = p.sizes.filter(s => p.stock[s] > 0);
   return `<article class="card" data-id="${p.id}">
    <div class="phw">
     <a class="ph" href="/product/${p.id}" tabindex="-1" aria-hidden="true">${imgTag(p.img, "", 'loading="lazy"')}${p.imgs[1] ? `<img class="alt${isCut(p.imgs[1]) ? " cut" : ""}" src="${IMG(p.imgs[1])}" alt="" loading="lazy">` : ""}</a>
-    ${p.tag ? `<span class="badge ${p.cls || ""}">${esc(p.tag)}</span>` : ""}
+    ${p.tag ? `<span class="badge ${p.cls || (LUX.has(p.tag) ? "lux" : "")}">${esc(p.tag)}</span>` : ""}
     ${out ? '<span class="badge oos">Sold out</span>' : ""}
     <button class="wish${wished ? " on" : ""}" data-wish="${p.id}" aria-label="Save ${esc(p.n)} to wishlist" aria-pressed="${wished}">${ICON.heart}</button>
     ${!out && !opts.noQuick ? `<div class="qa" data-qa="${p.id}"><button class="qa-btn" aria-expanded="false">Quick add</button>
@@ -54,6 +55,7 @@ export function cardHTML(p, opts = {}) {
     <div class="rate">${stars(p.r)}<span>${p.r} (${p.rc})</span></div>
     ${priceHTML(p)}
     ${p.p >= 15000 ? `<div class="inst">or 3 × ${fmt(inst(p.p))} with <b>KOKO</b></div>` : ""}
+    ${!out && inStock.length && inStock.length <= 3 ? `<div class="lowstk">Only ${inStock.length} size${inStock.length === 1 ? "" : "s"} left</div>` : ""}
    </a></article>`;
 }
 

@@ -1,7 +1,7 @@
 /* Product listing page: /shop, /shop/:collection, /shop/:gender/:category, /brand/:slug, /search?q= */
 import { $, $$, esc, state } from "../core.js";
 import { lock } from "../ui.js";
-import { PRODUCTS, CATS, GEN, COLS, PRICES, MEN_SIZES, WOMEN_SIZES, BRANDS, brandBySlug, slug, soldOut } from "../data.js";
+import { PRODUCTS, CATS, GEN, COLS, PRICES, BRANDS, brandBySlug, slug, soldOut, isNew, IMG, isCut } from "../data.js";
 import { cardHTML, crumbs, ICON, railHTML } from "../ui.js";
 
 const PAGE = 12;
@@ -12,20 +12,22 @@ const SORTS = {
 };
 const COLLECTIONS = {
   "": { t: "All shoes", d: "Every style we stock, from running shoes to handmade leather." },
-  new: { t: "New arrivals", d: "The latest pairs to land in store this season.", sort: "newest" },
-  men: { t: "Men's shoes", d: "Sneakers, running shoes and handmade leather for men.", g: "men" },
-  women: { t: "Women's shoes", d: "Sneakers, runners and heels for women.", g: "women" },
+  new: { t: "New in", d: "The latest pairs to land in store this season. New drops every week.", sort: "newest", isNew: true },
+  men: { t: "Men's shoes", d: "Sneakers, runners, boots and handmade leather, in UK sizes 6–11.", g: "men" },
+  women: { t: "Women's shoes", d: "Heels, sneakers, runners, sandals and boots, in UK sizes 3–7.", g: "women" },
   sale: { t: "Sale", d: "Authentic styles at reduced prices, while sizes last.", sale: true },
   sneakers: { t: "Sneakers", d: "Court classics, high-tops and lifestyle runners.", cat: "sneakers" },
   running: { t: "Running & training", d: "Cushioned runners and gym shoes.", cat: "running" },
   formal: { t: "Formal & leather", d: "Hand-stitched in Kandy from full-grain Ceylon leather.", cat: "formal" },
-  heels: { t: "Heels", d: "Statement heels for weddings and evenings.", cat: "heels" },
+  heels: { t: "Heels", d: "Pumps, stilettos and strappy heels for office days, weddings and evenings.", cat: "heels" },
+  boots: { t: "Boots", d: "Leather and weather-ready boots for monsoon season and hill-country weekends.", cat: "boots" },
+  sandals: { t: "Sandals", d: "Easy sandals for beach towns and hot days.", cat: "sandals" },
   atelier: { t: "Sencrea Atelier", d: "Handmade leather shoes from our family workshop in Kandy.", brand: "Sencrea Atelier" },
 };
 
 /* Resolve the route into a locked "base" filter plus a title. */
 function resolve(parts, query) {
-  const base = { g: null, cat: null, brand: null, sale: false, sort: "featured" };
+  const base = { g: null, cat: null, brand: null, sale: false, isNew: false, sort: "featured" };
   let t, d, trail = [["Home", "/"]];
   if (parts[0] === "brand") {
     const b = brandBySlug[parts[1]]; if (!b) return null;
@@ -37,13 +39,23 @@ function resolve(parts, query) {
   } else {
     const [a, b] = [parts[1] || "", parts[2] || ""];
     const c = COLLECTIONS[a]; if (!c) return null;
-    Object.assign(base, { g: c.g || null, cat: c.cat || null, brand: c.brand || null, sale: !!c.sale, sort: c.sort || "featured" });
+    Object.assign(base, { g: c.g || null, cat: c.cat || null, brand: c.brand || null, sale: !!c.sale, isNew: !!c.isNew, sort: c.sort || "featured" });
     t = c.t; d = c.d;
     trail.push(["Shop", "/shop"]);
     if (a) trail.push([c.t, b ? `/shop/${a}` : ""]);
     if (b) { if (!CATS[b] || !c.g) return null; base.cat = b; t = `${GEN[c.g]}'s ${CATS[b].toLowerCase()}`; d = ""; trail.push([CATS[b], ""]); }
   }
   return { base, t, d, trail };
+}
+
+/* Visual "shop by category" tiles for the Men and Women landing pages. */
+function catTiles(g) {
+  const cats = Object.entries(CATS).map(([k, v]) => {
+    const ps = PRODUCTS.filter(p => p.cat === k && (p.g === g || p.g === "unisex"));
+    const pick = ps.find(p => p.g === g && !isCut(p.img)) || ps.find(p => !isCut(p.img)) || ps[0];
+    return ps.length ? `<a class="ctile" href="/shop/${g}/${k}"><span class="ctimg"><img src="${IMG(pick.img)}" alt="" loading="lazy"></span><b>${v}</b><small>${ps.length} style${ps.length === 1 ? "" : "s"}</small></a>` : "";
+  }).join("");
+  return `<nav class="ctiles" aria-label="Shop ${GEN[g].toLowerCase()}'s shoes by category">${cats}<a class="ctile ctile-sale" href="/shop/sale?g=${g}"><span class="ctimg"><span>Up to<br><b>${Math.max(...PRODUCTS.filter(p => p.g === g || p.g === "unisex").map(p => p.was ? Math.round((1 - p.p / p.was) * 100) : 0))}% off</b></span></span><b>Sale</b><small>While sizes last</small></a></nav>`;
 }
 
 export function shopView(ctx) {
@@ -62,7 +74,9 @@ export function shopView(ctx) {
     sale: query.get("sale") === "1", stock: query.get("stock") === "1",
     sort: query.get("sort") || base.sort, shown: Math.max(PAGE, +query.get("show") || PAGE),
   };
-  const inBase = p => (!base.g || p.g === base.g || p.g === "unisex") && (!base.cat || p.cat === base.cat) && (!base.brand || p.b === base.brand) && (!base.sale || p.was);
+  const inBase = p => (!base.g || p.g === base.g || p.g === "unisex") && (!base.cat || p.cat === base.cat) && (!base.brand || p.b === base.brand) && (!base.sale || p.was) && (!base.isNew || isNew(p));
+  // On Men/Women pages, shoes made for that gender come before unisex styles.
+  const gRank = p => base.g && p.g !== base.g ? 1 : 0;
   const pool = PRODUCTS.filter(inBase);
 
   function match(p) {
@@ -105,7 +119,8 @@ export function shopView(ctx) {
       ${parts[0] === "search" ? `<form class="plp-search" role="search" data-plpsearch><label class="search">${ICON.search}<input name="q" type="search" value="${esc(st.q)}" placeholder="Search shoes or brands" aria-label="Search shoes or brands"></label></form>` : ""}
     </header>
     ${!parts[0] || parts[0] === "shop" && !parts[1] ? `<div class="qlinks" aria-label="Shop by category">${Object.entries(CATS).map(([k, v]) => `<a href="/shop/${k}">${v}</a>`).join("")}<a href="/shop/sale" class="sale">Sale</a></div>` : ""}
-    ${base.g && !base.cat ? `<div class="qlinks" aria-label="Shop by category">${Object.entries(CATS).filter(([k]) => PRODUCTS.some(p => p.cat === k && (p.g === base.g || p.g === "unisex"))).map(([k, v]) => `<a href="/shop/${base.g}/${k}">${v}</a>`).join("")}</div>` : ""}
+    ${base.g && !base.cat ? catTiles(base.g) : ""}
+    ${base.isNew ? `<div class="qlinks seg-links" aria-label="New in by gender">${[["", "All new"], ["men", "Men"], ["women", "Women"]].map(([k, l]) => `<a href="/shop/new${k ? "?g=" + k : ""}"${(st.g.size === 1 ? st.g.has(k) : !k) ? ' aria-current="true"' : ""}>${l}</a>`).join("")}</div>` : ""}
     <div class="plp-bar">
       <p class="sub" id="resultTxt" aria-live="polite"></p>
       <div class="shop-tools">
@@ -158,7 +173,8 @@ export function shopView(ctx) {
     });
   }
   function render(keepFocus) {
-    const list = pool.filter(match).sort(SORTS[st.sort] ? SORTS[st.sort][1] : SORTS.featured[1]);
+    const cmp = SORTS[st.sort] ? SORTS[st.sort][1] : SORTS.featured[1];
+    const list = pool.filter(match).sort((a, b) => (st.sort === "featured" ? gRank(a) - gRank(b) : 0) || cmp(a, b));
     const shown = list.slice(0, st.shown);
     $("#grid", root).innerHTML = shown.length ? shown.map(p => cardHTML(p)).join("") :
       `<div class="empty-grid"><h3>No shoes match ${st.q && !chips().length ? `“${esc(st.q)}”` : "these filters"}</h3><p>Try removing a filter, checking the spelling or browsing a category.</p>

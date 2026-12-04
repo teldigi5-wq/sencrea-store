@@ -8,9 +8,13 @@
 ![a11y](https://img.shields.io/badge/axe--core-0_violations_(WCAG_2.2_AA)-success)
 ![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 
-[Architecture](#architecture) · [Run locally](#run-it-locally) · [Challenges](#engineering-challenges-and-how-we-solved-them) · [Roadmap](#roadmap)
+**[Live store](https://sencrea-store.vercel.app/)** · [Architecture](#architecture) · [Run locally](#run-it-locally) · [Challenges](#engineering-challenges-and-how-we-solved-them) · [Roadmap](#roadmap)
 
 </div>
+
+<p align="center">
+  <a href="https://sencrea-store.vercel.app/"><img src="docs/images/sencrea-home.jpg" width="900" alt="Sencrea Store home page: 'Premium shoes, delivered across Sri Lanka' hero with a featured Nike running shoe and a brand strip" /></a>
+</p>
 
 A full shoe-shop website for Sencrea Footwear Store, Sri Lanka (“Every step begins here”): browse, filter, pick a size,
 add to bag, check out, track the order and manage an account. Prices are in LKR,

@@ -1,4 +1,16 @@
+<div align="center">
+
 # Sencrea — online shoe store
+
+**Every step begins here.**
+
+![Static](https://img.shields.io/badge/static-HTML_·_CSS_·_ES_modules-E34F26?logo=html5&logoColor=white)
+![a11y](https://img.shields.io/badge/axe--core-0_violations_(WCAG_2.2_AA)-success)
+![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
+
+[Architecture](#architecture) · [Run locally](#run-it-locally) · [Challenges](#engineering-challenges-and-how-we-solved-them) · [Roadmap](#roadmap)
+
+</div>
 
 A full shoe-shop website for Sencrea Footwear Store, Sri Lanka (“Every step begins here”): browse, filter, pick a size,
 add to bag, check out, track the order and manage an account. Prices are in LKR,
@@ -40,6 +52,23 @@ Try promo code `SENCREA10` for 10% off. Delivery is free over LKR 25,000.
 Accounts, orders and the bag are stored in the browser (localStorage). There
 is no real payment or backend yet: connect a payment gateway such as PayHere and
 an order API before taking real orders.
+
+## Architecture
+
+A single-page app with a client-side router and no build step.
+
+```mermaid
+flowchart LR
+    U[Shopper] --> SHELL[index.html shell<br/>header · mega menu · search · bag drawer]
+    SHELL --> R[js/main.js router<br/>clean URLs · URL-synced filters]
+    R --> V[js/views/*<br/>shop · product · cart · checkout · account · help]
+    V --> UI[js/ui.js shared components]
+    V --> C[js/core.js state<br/>bag · wishlist · profile · orders]
+    C --> LS[(localStorage)]
+    V --> D[(js/data.js<br/>80 products · brands · districts · stores)]
+    CART[Cart] -->|order on WhatsApp| WA[[WhatsApp]]
+    VC[vercel.json rewrites] -.clean URLs → index.html.-> SHELL
+```
 
 ## Project structure
 
@@ -88,3 +117,22 @@ To add a product, add an entry to `PRODUCTS` in `js/data.js` and put its image i
 
 Push to the `main` branch of the GitHub repository connected to the
 `sencrea-store` Vercel project. Vercel deploys it automatically.
+
+## Engineering challenges and how we solved them
+
+| # | Challenge | How we solved it |
+|---|---|---|
+| 1 | **An 11 MB 3D preloader** made the first visit slow | Replaced with a logo and CSS loader of about **25 KB**, which also skips its animation for reduced motion. |
+| 2 | **Clean URLs on a static host** (`/product/am1` returned 404s) | A local `serve.mjs` and Vercel rewrites both serve `index.html` for app routes. |
+| 3 | **Filters lost on refresh or share** | Size, brand, colour, price and sort are synced to the URL. |
+| 4 | **Keyboard and screen-reader access** for a mega menu, combobox search, size picker and drawers | Skip link, arrow-key size picker, focus-trapped drawer and modals, and field-linked errors. **0 axe-core violations** on 11 key pages, with reflow at 320 px. |
+| 5 | **Responsive breakage** on phone heroes, landscape and very large screens | A dedicated responsive pass covering the hero card, the WhatsApp button and the breakpoints. |
+
+## Roadmap
+
+- [x] Full storefront: 29 routes, 80 products, checkout flow, order tracking, help centre
+- [x] Accessibility and performance pass
+- [ ] Real payments (PayHere) and an order API with stock reservation
+- [ ] Server-side accounts and order history
+- [ ] Admin dashboard for products, stock and orders
+- [ ] Analytics with consent, and SEO product schema
